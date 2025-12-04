@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Visual App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('https://images.unsplash.com/photo-1501973801540-537f08ccae7b?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: left;
+    }
+    input {
+      width: 90%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .result {
+      margin-top: 10px;
+      text-align: left;
+    }
+    .icon {
+      width: 25px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .result p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Weather Finder</h2>
+    <input id="countryInput" type="text" placeholder="Enter country name" />
+    <button id="getWeatherBtn">Get Weather</button>
+
+    <div id="output" class="result"></div>
+  </div>
+
+  <script>
+    document.getElementById('getWeatherBtn').addEventListener('click', async () => {
+      const country = document.getElementById('countryInput').value.trim();
+      const output = document.getElementById('output');
+
+      if (!country) {
+        output.innerHTML = "<p style='color:red;'>Please enter a country.</p>";
+        return;
+      }
+
+      output.innerHTML = "<p>Loading...</p>";
+
+      try {
+        const res = await fetch(`/weather?country=${encodeURIComponent(country)}`);
+        const data = await res.json();
+
+        if (data.error) {
+          output.innerHTML = `<p style='color:red;'>${data.error.message || data.error}</p>`;
+        } else {
+          output.innerHTML = `
+            <p><span class="icon">🏙️</span><strong>City:</strong> ${data.location.name}</p>
+            <p><span class="icon">🧭</span><strong>Latitude:</strong> ${data.location.lat}</p>
+            <p><span class="icon">🧭</span><strong>Longitude:</strong> ${data.location.lon}</p>
+            <p><span class="icon">🌡️</span><strong>Temperature:</strong> ${data.current.temp_c}°C (${data.current.temp_f}°F)</p>
+            <p><span class="icon"><img class="icon" src="https:${data.current.condition.icon}" alt="icon"></span><strong>Condition:</strong> ${data.current.condition.text}</p>
+          `;
+        }
+      } catch (err) {
+        output.innerHTML = "<p style='color:red;'>Network error. Please try again.</p>";
+      }
+    });
+  </script>
+</body>
+</html>
+
